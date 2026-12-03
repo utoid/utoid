@@ -4,7 +4,7 @@
 
 ### 1) What is UTOID?
 UTOID is an identity-first system that combines an anonymous transport network
-(IPv7), a settlement chain (utocoin), and a wallet layer (UTOWallet). It enables
+(IPv7), a settlement chain (utocoin), and a wallet layer. It enables
 private routing, low-latency off-chain payments, and on-chain finality when
 needed.
 
@@ -22,13 +22,14 @@ reliability, and developer integration.
 
 ## Wallet and payments
 
-### 5) What is UTOWallet?
-UTOWallet is the wallet daemon, CLI, and SDK that manage identity, stake,
-cheques, promises, and synchronization. It connects to the chain via SPV.
+### 5) What does a wallet do?
+A wallet manages keys and identities, tracks stakes and cheques, and helps
+users sign and verify Promises. It can also synchronize payment records
+across devices.
 
 ### 6) Do I need to run a full node?
-No. UTOWallet uses SPV connectivity, allowing users and applications to verify
-critical chain data without operating a full node.
+No. A wallet that supports simplified payment verification (SPV) can check
+whether a transaction is included in a block without running a full node.
 
 ### 7) What are stake, cheque, and promise?
 - **Stake**: on-chain collateral locked for a defined period.
@@ -37,17 +38,20 @@ critical chain data without operating a full node.
   proofs.
 
 ### 8) How do off-chain payments remain safe?
-Promises are signed and backed by on-chain stake. If a counterparty cheats, the
-payee can submit an on-chain transaction to settle or burn stake under the
-protocol rules.
+A Promise is backed by on-chain collateral. If the payer signs Promises for
+two different recipients using the same payment identifier, the recipient whose
+Promise names the stake can present both claims and authorize the collateral
+burn. The node verifies the evidence in the spending transaction and its
+witness. Wallets use the UIP-3 templates on networks that enforce UIP-2.
 
 ### 9) Are off-chain payments instant?
 Off-chain updates are designed to be low latency. Finality remains available on
 chain when settlement is required.
 
 ### 10) What happens if a counterparty goes offline?
-The payee retains the highest valid promise. If a settlement is required, the
-payee can submit the appropriate on-chain transaction using the stored proofs.
+A payee who already has a fully signed settlement transaction can broadcast
+it while the payer is offline. Under UIP-3, the cheque spend requires
+transaction signatures from both parties.
 
 ## IPv7 network
 
@@ -56,8 +60,8 @@ IPv7 uses neighbor-limited visibility and multi-hop routing. Each hop only sees
 adjacent peers, and payloads are encrypted end to end.
 
 ### 12) How are routing fees handled?
-Relays can quote prices per hop. UTOWallet accounts for routing costs and
-settles with utocoin when payments are enabled.
+Relays can quote prices per hop. When payments are enabled, a wallet can
+track routing costs and settle them in utocoin.
 
 ### 13) Can IPv7 be used without payments?
 Yes. IPv7 can be used purely as a transport layer. The payment layer is
@@ -116,24 +120,24 @@ releases. Details are documented alongside the corresponding implementations.
 ## Developer integration
 
 ### 21) Where should I start if I want to integrate?
-Start with the UTOWallet documentation and the IPv7 overview, then review the
-system architecture in this repository.
+Start with [How UTOID Works](HOW_IT_WORKS.md) and the IPv7 overview. For
+payments, consult the API or SDK documentation for the wallet you choose.
 
 ### 22) What APIs are available?
-UTOWallet exposes authenticated HTTP and IPv7 APIs for payments, cheques,
-stakes, sync, and status. The wallet SDK provides typed clients for common
-workflows.
+Available interfaces vary by wallet. Wallets can offer authenticated HTTP
+or IPv7 APIs for payments, cheques, stakes, synchronization, and status
+queries. Some also provide SDKs with typed clients for common workflows.
 
 ### 23) Does UTOID support Web2 integration?
-Yes. The wallet API and SDK are designed to let traditional services adopt
-UTOID features incrementally without rewriting their entire stack.
+Yes. Existing services can use a wallet’s API or SDK to add UTOID features
+incrementally without rewriting their entire stack.
 
 ## Documentation
 
 ### 24) Where can I find the main docs?
 - How UTOID works: https://github.com/utoid/utoid/blob/main/HOW_IT_WORKS.md
 - White paper: https://github.com/utoid/utoid/blob/main/WHITE_PAPER.md
-- UTOWallet docs: https://github.com/utoid/utowallet
+- [Wallet payment templates (UIP-3)](https://github.com/utoid/uips/blob/main/uip-0003.md)
 - IPv7 overview: https://github.com/utoid/ipv7/blob/main/docs/OVERVIEW.md
 
 ### 25) How can I contribute?
